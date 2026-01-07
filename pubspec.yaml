@@ -42,6 +42,10 @@ dependencies:
   another_flushbar:
   flutter_animate:
   introduction_screen:
+  qr_code_scanner_plus:
+  url_launcher:
+  image_picker:
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

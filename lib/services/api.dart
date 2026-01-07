@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart';
 import 'package:http/http.dart' as http;
@@ -14,7 +17,7 @@ class Api {
 
       headers: {
         "Accept": "application/json",
-        // "content-type": "application/json",
+        "content-type": "application/json",
         "Authorization": "Bearer $token",
       },
     );
@@ -30,23 +33,23 @@ class Api {
   Future<Response> post(String endPoint, Map body) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? token = prefs.getString("token");
-
+    String jsonBody = jsonEncode(body);
     final response = await http.post(
       Uri.parse("$baseUrl$endPoint"),
       headers: {
         "Accept": "application/json",
         "Authorization": "Bearer $token",
 
-        // "content-type": "application/json",
+        "content-type": "application/json",
       },
-      body: body,
+      body: jsonBody,
     );
 
-    if (kDebugMode) {
-      print("RESPONSE POST : $baseUrl$endPoint");
-      print("RESPONSE STATUS CODE : ${response.statusCode}");
-      print("RESPONSE BODY : ${response.body}");
-    }
+    debugPrint("SENDING TO: $baseUrl$endPoint");
+    debugPrint("BODY SENT: $body");
+    debugPrint("STATUS CODE: ${response.statusCode}");
+    debugPrint("RESPONSE: ${response.body}");
+
     return response;
   }
 
@@ -96,8 +99,29 @@ class Api {
     return response;
   }
 
-  // TODO Complete upload Functionality
-  // Future<List>upload(
-  //   File file
-  // ){}
+  // did Complete upload Functionality
+  static Future<http.Response> upload(File file, String endPoint) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString("token");
+
+    var request = http.MultipartRequest('POST', Uri.parse("$baseUrl$endPoint"));
+
+    request.headers.addAll({
+      "Accept": "application/json",
+      "Authorization": "Bearer $token",
+    });
+
+    request.files.add(await http.MultipartFile.fromPath('file', file.path));
+
+    var streamedResponse = await request.send();
+    var response = await http.Response.fromStream(streamedResponse);
+
+    if (kDebugMode) {
+      print("UPLOAD : $baseUrl$endPoint");
+      print("STATUS : ${response.statusCode}");
+      print("BODY : ${response.body}");
+    }
+
+    return response;
+  }
 }
